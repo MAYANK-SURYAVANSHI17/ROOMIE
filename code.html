@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Roomie - Connect. Share. Grow. Together.</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Hanken+Grotesk:wght@400;500;700&amp;family=JetBrains+Mono:wght@500;700;800&amp;family=Montserrat:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+                "on-secondary-fixed": "#001a42",
+                "surface-bright": "#3b3742",
+                "electric-indigo": "#6366F1",
+                "surface-container-highest": "#37333d",
+                "outline-variant": "#494454",
+                "background": "#15121b",
+                "surface": "#15121b",
+                "inverse-on-surface": "#322f39",
+                "on-primary": "#3c0091",
+                "tertiary": "#ffafd3",
+                "surface-tint": "#d0bcff",
+                "glass-white": "rgba(255, 255, 255, 0.08)",
+                "error-container": "#93000a",
+                "secondary": "#adc6ff",
+                "surface-container-lowest": "#0f0d15",
+                "tertiary-fixed-dim": "#ffafd3",
+                "surface-dim": "#15121b",
+                "on-tertiary": "#620040",
+                "on-primary-fixed": "#23005c",
+                "deep-ocean": "#0F172A",
+                "on-tertiary-container": "#560038",
+                "on-secondary": "#002e6a",
+                "tertiary-container": "#e364a7",
+                "on-surface": "#e7e0ed",
+                "inverse-surface": "#e7e0ed",
+                "secondary-fixed-dim": "#adc6ff",
+                "on-error-container": "#ffdad6",
+                "inverse-primary": "#6d3bd7",
+                "secondary-container": "#0566d9",
+                "on-tertiary-fixed-variant": "#85145a",
+                "error": "#ffb4ab",
+                "tertiary-fixed": "#ffd8e7",
+                "surface-container": "#211e27",
+                "on-background": "#e7e0ed",
+                "success-mint": "#10B981",
+                "outline": "#958ea0",
+                "surface-container-low": "#1d1a23",
+                "primary-container": "#a078ff",
+                "primary": "#d0bcff",
+                "on-surface-variant": "#cbc3d7",
+                "secondary-fixed": "#d8e2ff",
+                "on-secondary-fixed-variant": "#004395",
+                "on-primary-fixed-variant": "#5516be",
+                "on-primary-container": "#340080",
+                "surface-variant": "#37333d",
+                "primary-fixed": "#e9ddff",
+                "primary-fixed-dim": "#d0bcff",
+                "surface-container-high": "#2c2832",
+                "on-error": "#690005",
+                "on-secondary-container": "#e6ecff",
+                "on-tertiary-fixed": "#3d0026"
+        },
+        "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+        },
+        "spacing": {
+                "section-gap": "160px",
+                "gutter": "24px",
+                "card-padding": "2rem",
+                "grid-margin": "5vw"
+        },
+        "fontFamily": {
+                "headline-lg": [
+                        "Anton"
+                ],
+                "label-caps": [
+                        "JetBrains Mono"
+                ],
+                "headline-lg-mobile": [
+                        "Anton"
+                ],
+                "body-md": [
+                        "Hanken Grotesk"
+                ],
+                "display-xl": [
+                        "Anton"
+                ]
+        },
+        "fontSize": {
+                "headline-lg": [
+                        "64px",
+                        {
+                                "lineHeight": "72px",
+                                "letterSpacing": "0.02em",
+                                "fontWeight": "400"
+                        }
+                ],
+                "label-caps": [
+                        "14px",
+                        {
+                                "lineHeight": "20px",
+                                "letterSpacing": "0.1em",
+                                "fontWeight": "500"
+                        }
+                ],
+                "headline-lg-mobile": [
+                        "40px",
+                        {
+                                "lineHeight": "44px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "body-md": [
+                        "18px",
+                        {
+                                "lineHeight": "28px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "display-xl": [
+                        "120px",
+                        {
+                                "lineHeight": "110px",
+                                "letterSpacing": "-0.04em",
+                                "fontWeight": "400"
+                        }
+                ]
+        }
+},
+    },
+  }
+</script>
+<style>
+        body { 
+            background-color: #0f0d15; /* surface-container-lowest updated */
+            color: #e7e0ed; /* on-surface updated */
+            overflow-x: hidden; 
+            scroll-behavior: smooth;
+        }
+        
+        /* Filmstrip / Blade Container */
+        .blade-container {
+            display: flex;
+            gap: 1rem;
+            padding: 2rem 5vw;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none; /* Firefox */
+        }
+        .blade-container::-webkit-scrollbar {
+            display: none; /* Chrome/Safari */
+        }
+
+        /* Tall vertical card mimicking filmstrip */
+        .blade-card {
+            flex: 0 0 calc(25vw - 1rem); /* 4 columns on large screens approx */
+            min-width: 280px;
+            height: 70vh;
+            background: #2c2832; /* surface-container-high updated */
+            border: 1px solid #494454; /* outline-variant updated */
+            scroll-snap-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1), filter 0.5s ease;
+            filter: grayscale(80%) brightness(0.6);
+        }
+        
+        .blade-card:hover, .blade-card.active {
+            transform: scale(1.05) translateY(-10px);
+            filter: grayscale(0%) brightness(1);
+            z-index: 10;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+            border-color: #6366F1; /* electric-indigo updated */
+        }
+
+        .blade-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+            transition: transform 0.7s ease;
+        }
+        
+        .blade-card:hover .blade-image {
+            transform: scale(1.1);
+        }
+
+        .blade-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 2rem;
+            background: linear-gradient(to top, rgba(15,13,21,1) 0%, rgba(15,13,21,0.8) 50%, transparent 100%);
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .hero-title {
+            animation: textEntrance 2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            text-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            opacity: 0;
+            transform: scale(0.9);
+        }
+
+        @keyframes textEntrance {
+            0% { 
+                opacity: 0; 
+                transform: scale(0.9) translateY(20px);
+                text-shadow: 0 0 0 rgba(99, 102, 241, 0); /* electric-indigo updated */
+            }
+            100% { 
+                opacity: 1; 
+                transform: scale(1) translateY(0);
+                text-shadow: 0 0 40px rgba(99, 102, 241, 0.3), 0 0 10px rgba(99, 102, 241, 0.5); 
+            }
+        }
+        
+        .hero-pulse {
+            animation: subtlePulse 4s infinite alternate ease-in-out;
+        }
+
+        @keyframes subtlePulse {
+            0% { text-shadow: 0 0 30px rgba(99, 102, 241, 0.2), 0 5px 15px rgba(0,0,0,0.8); }
+            100% { text-shadow: 0 0 60px rgba(99, 102, 241, 0.6), 0 5px 15px rgba(0,0,0,0.8); }
+        }
+
+        .section-screen {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            border-bottom: 1px solid #37333d; /* surface-variant updated */
+        }
+
+        /* Vertical slide-in animation classes */
+        .reveal-blade {
+            opacity: 0;
+            transform: translateY(100px);
+            transition: all 1s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .reveal-blade.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Fade-out scroll animation effect */
+        .fade-out-scroll {
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+            will-change: opacity, transform;
+        }
+        .fade-out-scroll.scrolled-past {
+            opacity: 0.3;
+            transform: scale(0.95);
+        }
+        
+        /* Masonry Grid */
+        .masonry-grid {
+            column-count: 1;
+            column-gap: 1.5rem;
+        }
+        @media (min-width: 640px) {
+            .masonry-grid { column-count: 2; }
+        }
+        @media (min-width: 1024px) {
+            .masonry-grid { column-count: 3; }
+        }
+        .masonry-item {
+            break-inside: avoid;
+            margin-bottom: 1.5rem;
+            position: relative;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .masonry-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+            border-color: rgba(99, 102, 241, 0.6);
+        }
+        
+        /* Glassmorphic Cards */
+        .glass-card {
+            background: rgba(44, 40, 50, 0.6); /* surface-container-high updated */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        /* Shapes */
+        .geo-shape {
+            position: absolute;
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: 10;
+            filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.5));
+            animation: float 10s infinite ease-in-out;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+        .geo-circle {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #6366F1;
+            border-radius: 50%;
+        }
+        .geo-square {
+            width: 36px;
+            height: 36px;
+            border: 3px solid #6366F1;
+        }
+        .geo-triangle {
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-bottom: 35px solid transparent;
+            position: relative;
+        }
+        .geo-triangle::after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: -15px;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-bottom: 26px solid #0f0d15;
+        }
+        .geo-triangle::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -20px;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-bottom: 35px solid #6366F1;
+            z-index: -1;
+        }
+
+        /* Marquee Animation */
+        .marquee-container {
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+        }
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 20s linear infinite;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Horizontal Scroll Snap Container */
+        .horizontal-scroll-container {
+            display: flex;
+            gap: 1.5rem;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+            padding-bottom: 2rem;
+        }
+        .horizontal-scroll-container::-webkit-scrollbar {
+            display: none;
+        }
+        .scroll-card {
+            scroll-snap-align: start;
+            flex: 0 0 85%;
+        }
+        @media (min-width: 768px) {
+            .scroll-card {
+                flex: 0 0 45%;
+            }
+        }
+        @media (min-width: 1024px) {
+            .scroll-card {
+                flex: 0 0 30%;
+            }
+        }
+    </style>
+</head>
+<body class="font-body-md antialiased selection:bg-electric-indigo selection:text-white">
+<!-- TopNavBar -->
+<nav class="sticky top-0 w-full z-50 bg-glass-white backdrop-blur-3xl border-b border-glass-white flex justify-between items-center px-[5vw] py-6 w-full shadow-md shadow-primary/10">
+<div class="font-display-xl text-4xl text-white uppercase tracking-tighter">Roomie</div>
+<div class="hidden md:flex gap-8 items-center font-label-caps text-label-caps">
+<a class="text-on-surface-variant hover:text-white transition-colors" href="#">Find Roommates</a>
+<a class="text-on-surface-variant hover:text-white transition-colors" href="#">Exchange</a>
+<a class="text-on-surface-variant hover:text-white transition-colors" href="#">Hobbies</a>
+<a class="text-on-surface-variant hover:text-white transition-colors" href="#">Tutoring</a>
+<a class="text-electric-indigo hover:text-white transition-colors font-bold" href="#">Campus Handbook</a>
+</div>
+<div class="flex items-center gap-4">
+<button class="hidden md:flex text-on-surface-variant hover:text-white transition-colors p-2 scale-95 active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-2xl">search</span>
+</button>
+<button class="font-label-caps text-label-caps text-primary px-8 py-3 hover:bg-glass-white transition-all duration-300 uppercase tracking-widest border border-primary scale-95 active:scale-90 transition-transform">
+                Join Now
+            </button>
+</div>
+</nav>
+<!-- Hero Section -->
+<header class="section-screen overflow-hidden bg-black items-center bg-cover bg-center bg-no-repeat justify-center fade-out-scroll" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDIo8-CKywwQ6ai_Ub7MpGiAWGDw0f3jcGuOpqTaaiKac274ajzNp-PKMK3AyIggMZcvpVGAFk8k6drXvkTZkYrU3TxJfIxsmNxHToLKUhXGUcHKN5F4Nmuk_k4I-dWspTG39D6VIfTpkpUlGhk2CjMlmuY6BBvYwLrd7n94ZAQTRq1d42xSW9X35qM8e48ORkXQO4RyxCQgX5UPT_p7loDGDOTsma5dS_6MW0lEw-PhwSxeqWgrSqpOsT648e1Z9E1P3toMdbOfJg');">
+<div class="absolute inset-0 bg-gradient-to-b from-black/20 via-black/40 to-black z-10 pointer-events-none"></div>
+<!-- Geometric Shapes -->
+<div class="relative z-20 flex flex-col items-center justify-center w-full px-4">
+<div class="font-label-caps text-xs text-electric-indigo tracking-[0.5em] uppercase mb-4 opacity-80 animate-pulse">The Ultimate Campus Companion</div><h1 class="hero-title font-display-xl text-[35vw] leading-none text-center tracking-tighter uppercase relative z-20 bg-gradient-to-b from-white to-electric-indigo bg-clip-text text-transparent">
+        ROOMIE
+    </h1>
+<div class="flex flex-col items-center mt-8 space-y-6">
+<p class="font-label-caps text-on-surface-variant text-sm md:text-base uppercase tracking-[0.3em] text-center drop-shadow-md">ROOMMATES. RESOURCES. HOBBIES. TUTORING. <span class="text-electric-indigo font-bold">CLUBS. GOSSIP. PLACEMENTS.</span></p>
+<button class="font-label-caps text-label-caps bg-transparent border-2 border-electric-indigo text-white px-12 py-4 hover:bg-electric-indigo transition-all duration-300 uppercase tracking-widest flex items-center gap-4 group shadow-[0_0_15px_rgba(99,102,241,0.3)] hover:shadow-[0_0_30px_rgba(99,102,241,0.6)]">ENTER THE HIVE <span class="material-symbols-outlined transform group-hover:translate-x-2 transition-transform">arrow_forward</span></button>
+</div>
+</div>
+<div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 flex flex-col items-center gap-4 z-20">
+
+
+</div>
+</header>
+<!-- Breaking Pulse Marquee -->
+<section class="w-full bg-error-container/20 border-y border-error/50 py-4 relative z-20 overflow-hidden backdrop-blur-md fade-out-scroll">
+<div class="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-background to-transparent z-10 flex items-center pl-[5vw]">
+<div class="bg-error text-white font-label-caps text-xs px-2 py-1 rounded-sm animate-pulse tracking-widest font-bold">LIVE</div>
+</div>
+<div class="marquee-container w-full">
+<div class="marquee-content flex gap-12 font-headline-lg-mobile text-2xl uppercase tracking-wider items-center">
+<!-- Set 1 -->
+<span class="text-white"><span class="text-error">ALERT:</span> Midterms start Oct 15</span>
+<span class="text-outline-variant">•</span>
+<span class="text-white"><span class="text-error">FEST:</span> HILLFAIR THE CULTURAL FESTIVAL</span>
+<span class="text-outline-variant">•</span>
+<span class="text-white"><span class="text-error">TECH:</span> NIMBUS TECHNICAL FEST DEADLINE IS 3 MARCH</span>
+<span class="text-outline-variant">•</span>
+<span class="text-white"><span class="text-error">URGENT:</span> Roommate Swap Deadline Tonight</span>
+<span class="text-outline-variant">•</span>
+<!-- Set 2 (Duplicate for seamless loop) -->
+<span class="text-white"><span class="text-error">ALERT:</span> Midterms start Oct 15</span>
+<span class="text-outline-variant">•</span>
+<span class="text-white"><span class="text-error">FEST:</span> HILLFAIR THE CULTURAL FESTIVAL</span>
+<span class="text-outline-variant">•</span>
+<span class="text-white"><span class="text-error">TECH:</span> NIMBUS TECHNICAL FEST DEADLINE IS 3 MARCH</span>
+<span class="text-outline-variant">•</span>
+<span class="text-white"><span class="text-error">URGENT:</span> Roommate Swap Deadline Tonight</span>
+<span class="text-outline-variant">•</span>
+</div>
+</div>
+</section>
+<!-- Main Content -->
+<main class="w-full relative z-10 flex flex-col bg-surface-container-lowest">
+<!-- Cinematic Blade Section: Roommate Finder & Ecosystem -->
+<section class="min-h-screen py-24 flex flex-col justify-center fade-out-scroll">
+<div class="px-[5vw] mb-12 flex justify-between items-end reveal-blade visible">
+<div>
+<div class="inline-flex items-center gap-3 px-4 py-1 border border-electric-indigo mb-4">
+<span class="font-label-caps text-xs text-electric-indigo tracking-widest">The Ecosystem</span>
+</div>
+<h2 class="font-headline-lg-mobile md:font-headline-lg uppercase text-white leading-none">Discover<br/>Matches</h2>
+</div>
+<p class="font-body-md text-on-surface-variant max-w-md hidden md:block text-right">
+                Swipe through high-percentage matches in a visually rich gallery format. Ditch the awkward interviews.
+            </p>
+</div>
+<!-- Blade Container (Filmstrip) -->
+<div class="blade-container w-full reveal-blade visible" style="transition-delay: 0.2s;">
+<!-- Roommate Finder Blade -->
+<div class="blade-card group active">
+  <img alt="Two roommates discussing in a dorm room" class="blade-image" src="images (1).jpg"/>
+  <div class="blade-content">
+    <div class="font-label-caps text-xs tracking-widest text-electric-indigo uppercase mb-2">98% Match Rate</div>
+    <h3 class="font-display-xl text-4xl text-white uppercase leading-none m-0">Roommate<br/>Finder</h3>
+    <p class="font-body-md text-sm text-on-surface-variant mt-2 line-clamp-2">Find the 'Watson' to your 'Sherlock'. Or just someone who won't eat your leftovers without asking.</p>
+  </div>
+</div>
+<!-- Marketplace Blade -->
+<div class="blade-card group">
+  <img alt="Students exchanging books and supplies" class="blade-image" src="509e7783f260270f70816efc5ab1ba08.jpg"/>
+  <div class="blade-content">
+    <div class="font-label-caps text-xs tracking-widest text-tertiary uppercase mb-2">Zero Fees</div>
+    <h3 class="font-display-xl text-4xl text-white uppercase leading-none m-0">Resource<br/>Exchange</h3>
+    <p class="font-body-md text-sm text-on-surface-variant mt-2 line-clamp-2">Trade your soul for a lab coat, or just swap that textbook you never opened for one you might.</p>
+  </div>
+</div>
+<!-- Hobby Matching Blade -->
+<div class="blade-card group">
+  <img alt="Students sharing a hobby together" class="blade-image" src="0434851973195c213bf5ba578f7866ac.jpg"/>
+  <div class="blade-content">
+    <div class="font-label-caps text-xs tracking-widest text-primary uppercase mb-2">Social</div>
+    <h3 class="font-display-xl text-4xl text-white uppercase leading-none m-0">Hobby<br/>Matching</h3>
+    <p class="font-body-md text-sm text-on-surface-variant mt-2 line-clamp-2">Your solo jam sessions are great, but let's find you a band. Or a rival for your 3 AM gaming marathons.</p>
+  </div>
+</div>
+<!-- Peer Tutoring Blade -->
+<div class="blade-card group">
+  <img alt="Peer tutoring session in a campus library" class="blade-image" src="9d8be7325ece1bbf37c57fc8a692303c.jpg"/>
+  <div class="blade-content">
+    <div class="font-label-caps text-xs tracking-widest text-secondary uppercase mb-2">Academic</div>
+    <h3 class="font-display-xl text-4xl text-white uppercase leading-none m-0">Peer<br/>Tutoring</h3>
+    <p class="font-body-md text-sm text-on-surface-variant mt-2 line-clamp-2">Because 'googling it' isn't a study plan. Get a tutor who actually speaks 'Engineering'.</p>
+  </div>
+</div>
+<!-- Community Blade (Extra to show scrolling) -->
+<div class="blade-card group">
+  <img alt="Students chatting in a campus forum area" class="blade-image" src="267a2aa50c61d11a57ce3b1c91800bd2.jpg"/>
+  <div class="blade-content">
+    <div class="font-label-caps text-xs tracking-widest text-tertiary uppercase mb-2">Connect</div>
+    <h3 class="font-display-xl text-4xl text-white uppercase leading-none m-0">Campus<br/>Forums</h3>
+    <p class="font-body-md text-sm text-on-surface-variant mt-2 line-clamp-2">Join the conversation and stay updated.</p>
+  </div>
+</div>
+</div>
+</section>
+<!-- The Club Collective Section -->
+<section class="py-24 px-[5vw] bg-black relative overflow-hidden border-t border-outline-variant/30 fade-out-scroll">
+<div class="absolute inset-0 bg-gradient-to-b from-surface-bright/10 to-transparent pointer-events-none"></div>
+<div class="mb-16 reveal-blade visible">
+<div class="inline-flex items-center gap-3 px-4 py-1 border border-outline mb-6">
+<span class="font-label-caps text-xs text-outline tracking-widest uppercase">Societies &amp; Clubs</span>
+</div>
+<h2 class="font-headline-lg-mobile md:font-headline-lg uppercase text-white leading-none mb-4">The Club<br/><span class="text-outline">Collective</span></h2>
+<p class="font-body-md text-on-surface-variant text-xl max-w-2xl">Find your tribe. Whether you're into coding, jazz, or just looking for free pizza at orientations.</p>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8 reveal-blade visible" style="transition-delay: 0.2s;">
+<!-- Club Card 1: Coding -->
+<div class="glass-card rounded-2xl overflow-hidden group flex flex-col">
+<div class="h-48 relative overflow-hidden bg-surface-container-high flex items-center justifjpgy-center">
+      <img alt="Students chatting in a campus forum area" class="blade-image" src="1563bec75f9503fda9661df1ab0d2134.jpg"/>
+
+<span class="material-symbols-outlined text-8xl text-outline-variant group-hover:text-electric-indigo transition-colors opacity-30">terminal</span>
+<div class="absolute inset-0 bg-black/40 group-hover:bg-transparent transition-colors duration-500"></div>
+</div>
+<div class="p-8 flex-1 flex flex-col">
+<h3 class="font-display-xl text-3xl text-white uppercase mb-2">CSEC</h3>
+<span class="font-label-caps text-xs text-electric-indigo mb-4 tracking-widest">Coding Society</span>
+<p class="font-body-md text-on-surface-variant text-sm mb-6 flex-1">Building the next big thing in the basement. Hackathons, algorithmic wars, and endless pizza.</p>
+<div class="mb-6 space-y-3 border-t border-white/10 pt-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-tertiary">star</span>
+<span class="font-label-caps text-xs text-white">4.8 / 5 Rating</span>
+</div>
+<p class="font-body-md text-xs text-on-surface-variant italic">"Best way to prep for FAANG interviews. Hands down." - CS Junior</p>
+</div>
+<button class="w-full font-label-caps text-xs text-white border border-outline-variant py-3 hover:bg-electric-indigo hover:border-electric-indigo transition-all uppercase tracking-widest">
+                    View Gallery &amp; Join
+                </button>
+</div>
+</div>
+<!-- Club Card 2: Music -->
+<div class="glass-card rounded-2xl overflow-hidden group flex flex-col">
+<div class="h-48 relative overflow-hidden bg-surface-container-high flex items-center justify-center">
+    <img alt="Students playing instruments in a music room" class="blade-image" src="ff537c2ce4916b1894fab98362cee84f.jpg"/>
+<span class="material-symbols-outlined text-8xl text-outline-variant group-hover:text-tertiary transition-colors opacity-30">headphones</span>
+<div class="absolute inset-0 bg-black/40 group-hover:bg-transparent transition-colors duration-500"></div>
+</div>
+<div class="p-8 flex-1 flex flex-col">
+<h3 class="font-display-xl text-3xl text-white uppercase mb-2">RHYTHMMEECZ</h3>
+<span class="font-label-caps text-xs text-tertiary mb-4 tracking-widest">Music Collective</span>
+<p class="font-body-md text-on-surface-variant text-sm mb-6 flex-1">From indie gigs in the quad to massive fest headliners. Jam sessions every Thursday.</p>
+<div class="mb-6 space-y-3 border-t border-white/10 pt-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-tertiary">star</span>
+<span class="font-label-caps text-xs text-white">4.9 / 5 Rating</span>
+</div>
+<p class="font-body-md text-xs text-on-surface-variant italic">"Found my bandmates here. The studio access is incredible." - Arts Major</p>
+</div>
+<button class="w-full font-label-caps text-xs text-white border border-outline-variant py-3 hover:bg-tertiary hover:border-tertiary hover:text-black transition-all uppercase tracking-widest">
+                    View Gallery &amp; Join
+                </button>
+</div>
+</div>
+<!-- Club Card 3: Robotics -->
+<div class="glass-card rounded-2xl overflow-hidden group flex flex-col">
+<div class="h-48 relative overflow-hidden bg-surface-container-high flex items-center justify-center">
+    <img alt="Students working on a robotics project" class="blade-image" src="c4b40c7c7fe00df069218835fecdb69a.jpg"/>
+<span class="material-symbols-outlined text-8xl text-outline-variant group-hover:text-success-mint transition-colors opacity-30">precision_manufacturing</span>
+<div class="absolute inset-0 bg-black/40 group-hover:bg-transparent transition-colors duration-500"></div>
+</div>
+<div class="p-8 flex-1 flex flex-col">
+<h3 class="font-display-xl text-3xl text-white uppercase mb-2">ROBOSOC</h3>
+<span class="font-label-caps text-xs text-success-mint mb-4 tracking-widest">Robotics Lab</span>
+<p class="font-body-md text-on-surface-variant text-sm mb-6 flex-1">Designing autonomous systems and fighting bots. Late nights with soldering irons.</p>
+<div class="mb-6 space-y-3 border-t border-white/10 pt-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-tertiary">star</span>
+<span class="font-label-caps text-xs text-white">4.7 / 5 Rating</span>
+</div>
+<p class="font-body-md text-xs text-on-surface-variant italic">"Intense but rewarding. We actually built a working rover!" - MechE Senior</p>
+</div>
+<button class="w-full font-label-caps text-xs text-white border border-outline-variant py-3 hover:bg-success-mint hover:border-success-mint hover:text-black transition-all uppercase tracking-widest">
+                    View Gallery &amp; Join
+                </button>
+</div>
+</div>
+</div>
+</section>
+<!-- Campus Culture Gallery Section -->
+<section class="py-24 px-[5vw] border-t border-outline-variant/30 bg-surface-dim relative overflow-hidden fade-out-scroll">
+<div class="absolute inset-0 bg-gradient-to-b from-electric-indigo/5 to-transparent pointer-events-none"></div>
+<div class="mb-16 reveal-blade text-center max-w-3xl mx-auto visible">
+<div class="inline-flex items-center gap-3 px-4 py-1 border border-primary mb-6 bg-glass-white backdrop-blur-md">
+<span class="font-label-caps text-xs text-primary tracking-widest">Gallery</span>
+</div>
+<h2 class="font-headline-lg-mobile md:font-headline-lg uppercase text-white leading-none mb-4 drop-shadow-md">The Campus<br/><span class="text-electric-indigo">Pulse</span></h2>
+<p class="font-body-md text-on-surface-variant text-xl">
+                A window into the vibrant digital and physical life of our community.
+            </p>
+</div>
+<div class="masonry-grid reveal-blade visible" style="transition-delay: 0.2s;">
+<!-- Masonry Item 1: Image -->
+<div class="masonry-item group">
+<img alt="Diverse college students in modern dorm" class="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-700" src="20260211_174647.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-deep-ocean/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
+<span class="font-label-caps text-white tracking-wider">Social Spaces</span>
+</div>
+</div>
+
+<!-- Masonry Item 3: Image -->
+<div class="masonry-item group">
+<img alt="Peer tutoring session in library" class="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-700" src="Picsart_26-02-11_13-53-03-417.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-deep-ocean/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
+<span class="font-label-caps text-white tracking-wider">Collaborative Learning</span>
+</div>
+</div>
+<!-- Masonry Item 4: Image -->
+<div class="masonry-item group">
+<img alt="Student playing acoustic guitar in common area" class="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-700" src="20260505_190149.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-deep-ocean/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
+<span class="font-label-caps text-white tracking-wider">Campus Vibes</span>
+</div>
+</div>
+<!-- Masonry Item 5: Image -->
+<div class="masonry-item group">
+<img alt="College essentials on dark surface" class="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-700" src="20251216_094708.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-deep-ocean/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
+<span class="font-label-caps text-white tracking-wider">temple</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Student Feedback Hub Section -->
+<!-- Campus Selection Section -->
+</main>
+<!-- Footer (With Added Sections Above) -->
+<section class="py-24 px-[5vw] bg-black relative overflow-hidden border-t border-outline-variant/30 fade-out-scroll">
+<div class="absolute inset-0 bg-gradient-to-b from-tertiary-container/5 to-transparent pointer-events-none"></div>
+<div class="max-w-7xl mx-auto relative z-10">
+<div class="mb-16 reveal-blade visible">
+<div class="inline-flex items-center gap-3 px-4 py-1 border border-tertiary mb-6">
+<span class="font-label-caps text-xs text-tertiary tracking-widest uppercase">Anonymous Feed</span>
+</div>
+<h2 class="font-headline-lg-mobile md:font-headline-lg uppercase text-white leading-none mb-4">The Campus<br/><span class="text-tertiary">Grapevine</span></h2>
+<p class="font-body-md text-on-surface-variant text-xl max-w-2xl">The digital shadows of campus life. Because the library's 4th floor has more secrets than your browser history.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div class="glass-card p-8 rounded-3xl border border-tertiary/30 hover:border-tertiary/60 transition-all duration-500 group">
+<div class="flex justify-between items-start mb-6">
+<span class="font-label-caps text-xs text-tertiary/70">#WHISPER-4921</span>
+<span class="font-label-caps text-xs text-on-surface-variant">2m ago</span>
+</div>
+<p class="font-body-md text-white text-xl mb-8 leading-relaxed italic">"The library 4th floor heater is finally fixed, but now it's basically a sauna. Perfect for midterms?"</p>
+<div class="flex items-center justify-between border-t border-white/10 pt-6">
+<div class="flex gap-6">
+<button class="flex items-center gap-2 text-on-surface-variant hover:text-tertiary transition-colors">
+<span class="material-symbols-outlined text-xl">change_history</span>
+<span class="font-label-caps text-sm">124</span>
+</button>
+<button class="flex items-center gap-2 text-on-surface-variant hover:text-white transition-colors">
+<span class="material-symbols-outlined text-xl rotate-180">change_history</span>
+</button>
+</div>
+<button class="font-label-caps text-xs text-white flex items-center gap-2 hover:text-tertiary transition-colors">
+<span class="material-symbols-outlined text-sm">reply</span> REPLY
+          </button>
+</div>
+</div>
+<div class="glass-card p-8 rounded-3xl border border-tertiary/30 hover:border-tertiary/60 transition-all duration-500 group">
+<div class="flex justify-between items-start mb-6">
+<span class="font-label-caps text-xs text-tertiary/70">#WHISPER-4899</span>
+<span class="font-label-caps text-xs text-on-surface-variant">15m ago</span>
+</div>
+<p class="font-body-md text-white text-xl mb-8 leading-relaxed italic">"Spotted: The Dean buying three boxes of donuts at 11 PM. The stress is real for everyone this week."</p>
+<div class="flex items-center justify-between border-t border-white/10 pt-6">
+<div class="flex gap-6">
+<button class="flex items-center gap-2 text-on-surface-variant hover:text-tertiary transition-colors">
+<span class="material-symbols-outlined text-xl">change_history</span>
+<span class="font-label-caps text-sm">89</span>
+</button>
+<button class="flex items-center gap-2 text-on-surface-variant hover:text-white transition-colors">
+<span class="material-symbols-outlined text-xl rotate-180">change_history</span>
+</button>
+</div>
+<button class="font-label-caps text-xs text-white flex items-center gap-2 hover:text-tertiary transition-colors">
+<span class="material-symbols-outlined text-sm">reply</span> REPLY
+          </button>
+</div>
+</div>
+</div>
+</div>
+</section><section class="py-24 px-[5vw] bg-surface-dim relative border-t border-outline-variant/30 fade-out-scroll">
+<div class="max-w-7xl mx-auto">
+<div class="mb-16 reveal-blade visible">
+<div class="inline-flex items-center gap-3 px-4 py-1 border border-outline mb-6">
+<span class="font-label-caps text-xs text-outline-variant tracking-widest uppercase">Placement Records</span>
+</div>
+<h2 class="font-headline-lg-mobile md:font-headline-lg uppercase text-white leading-none mb-4">The Hive<br/><span class="text-outline-variant">Success</span></h2>
+<p class="font-body-md text-on-surface-variant text-xl max-w-2xl">Real stats for the dreamers. Because a degree is cool, but a paycheck is cooler.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+<div class="bg-surface-container-high p-8 border-l-4 border-white/20">
+<div class="font-display-xl text-6xl text-white mb-2">₹52L</div>
+<div class="font-label-caps text-xs text-on-surface-variant tracking-widest uppercase">Highest Package</div>
+</div>
+<div class="bg-surface-container-high p-8 border-l-4 border-white/20">
+<div class="font-display-xl text-6xl text-white mb-2">₹18L</div>
+<div class="font-label-caps text-xs text-on-surface-variant tracking-widest uppercase">Average Package</div>
+</div>
+<div class="bg-surface-container-high p-8 border-l-4 border-white/20">
+<div class="font-display-xl text-6xl text-white mb-2">96%</div>
+<div class="font-label-caps text-xs text-on-surface-variant tracking-widest uppercase">Placement Rate</div>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+<div class="glass-card p-8 rounded-xl">
+<h3 class="font-label-caps text-sm text-white uppercase mb-8 tracking-widest">Top Recruiters</h3>
+<div class="grid grid-cols-3 gap-8 opacity-60">
+<div class="h-12 bg-white/10 rounded flex items-center justify-center font-bold text-xs">GOOGLE</div>
+<div class="h-12 bg-white/10 rounded flex items-center justify-center font-bold text-xs">MICROSOFT</div>
+<div class="h-12 bg-white/10 rounded flex items-center justify-center font-bold text-xs">AMAZON</div>
+<div class="h-12 bg-white/10 rounded flex items-center justify-center font-bold text-xs">GOLDMAN</div>
+<div class="h-12 bg-white/10 rounded flex items-center justify-center font-bold text-xs">ADOBE</div>
+<div class="h-12 bg-white/10 rounded flex items-center justify-center font-bold text-xs">META</div>
+</div>
+</div>
+<div class="glass-card p-8 rounded-xl">
+<h3 class="font-label-caps text-sm text-white uppercase mb-8 tracking-widest">Departmental Split</h3>
+<div class="space-y-6">
+<div class="space-y-2">
+<div class="flex justify-between font-label-caps text-xs text-on-surface-variant">
+<span class="">Computer Science</span>
+<span class="">100%</span>
+</div>
+<div class="w-full h-1 bg-white/10">
+<div class="h-full bg-white w-full"></div>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between font-label-caps text-xs text-on-surface-variant">
+<span class="">Electronics</span>
+<span class="">94%</span>
+</div>
+<div class="w-full h-1 bg-white/10">
+<div class="h-full bg-white w-[94%]"></div>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between font-label-caps text-xs text-on-surface-variant">
+<span class="">Mechanical</span>
+<span class="">88%</span>
+</div>
+<div class="w-full h-1 bg-white/10">
+<div class="h-full bg-white w-[88%]"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Added Hangout Spots Section -->
+<section class="py-24 px-[5vw] bg-surface-container-lowest relative border-t border-outline-variant/30 overflow-hidden fade-out-scroll">
+<div class="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent pointer-events-none"></div>
+<div class="max-w-7xl mx-auto relative z-10">
+<div class="mb-16 reveal-blade visible">
+<div class="inline-flex items-center gap-3 px-4 py-1 border border-primary mb-6">
+<span class="font-label-caps text-xs text-primary tracking-widest uppercase">Hangout Spots</span>
+</div>
+<h2 class="font-headline-lg-mobile md:font-headline-lg uppercase text-white leading-none mb-4">The Social<br/><span class="text-primary">Hive</span></h2>
+<p class="font-body-md text-on-surface-variant text-xl max-w-2xl">Scout the best spots for 'studying'—which we both know means 2 hours of coffee and 10 minutes of reading.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 reveal-blade visible" style="transition-delay: 0.2s;">
+<!-- Card 1 -->
+<div class="glass-card rounded-2xl overflow-hidden group">
+<div class="h-64 overflow-hidden relative">
+<img alt="Cosmic Java Cafe" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700" src="20260214_115614.jpg"/>
+<div class="absolute inset-0 bg-black/40 group-hover:bg-transparent transition-colors duration-500"></div>
+</div>
+<div class="p-8">
+<h3 class="font-display-xl text-3xl text-white uppercase mb-2">LIBRARY</h3>
+<p class="font-body-md text-on-surface-variant mb-6 h-12">Late-night study sessions with endless coffee refills and lofi beats.</p>
+<button class="w-full font-label-caps text-label-caps bg-transparent border border-outline-variant text-white px-4 py-3 hover:border-primary hover:text-primary transition-colors flex items-center justify-center gap-2 uppercase tracking-widest">
+<span class="material-symbols-outlined text-sm">map</span> View on Map
+                </button>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="glass-card rounded-2xl overflow-hidden group">
+<div class="h-64 overflow-hidden relative">
+<img alt="North Quad Park" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700" src="IMG-20260120-WA0028.jpg"/>
+<div class="absolute inset-0 bg-black/40 group-hover:bg-transparent transition-colors duration-500"></div>
+</div>
+<div class="p-8">
+<h3 class="font-display-xl text-3xl text-white uppercase mb-2">OAT</h3>
+<p class="font-body-md text-on-surface-variant mb-6 h-12">Sunlight, frisbee, and casual meetups between heavy lectures.</p>
+<button class="w-full font-label-caps text-label-caps bg-transparent border border-outline-variant text-white px-4 py-3 hover:border-primary hover:text-primary transition-colors flex items-center justify-center gap-2 uppercase tracking-widest">
+<span class="material-symbols-outlined text-sm">map</span> View on Map
+                </button>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="glass-card rounded-2xl overflow-hidden group">
+<div class="h-64 overflow-hidden relative bg-surface-container-high flex items-center justify-center">
+    <img alt="North Quad Park" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700" src ="1000330174.jpg"/>
+<span class="material-symbols-outlined text-6xl text-outline-variant opacity-20">menu_book</span>
+</div>
+<div class="p-8">
+<h3 class="font-display-xl text-3xl text-white uppercase mb-2">DBH ROAD (THAT ONE CORNER)</h3>
+<p class="font-body-md text-on-surface-variant mb-6 h-12">COUPLE SPOT HEHEHE.</p> 
+<button class="w-full font-label-caps text-label-caps bg-transparent border border-outline-variant text-white px-4 py-3 hover:border-primary hover:text-primary transition-colors flex items-center justify-center gap-2 uppercase tracking-widest">
+<span class="material-symbols-outlined text-sm">map</span> View on Map
+                </button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Added Laundry Section -->
+<section class="py-24 px-[5vw] bg-surface-dim relative border-t border-outline-variant/ fade-out-scroll">
+<div class="max-w-7xl mx-auto">
+<div class="mb-16 reveal-blade visible flex flex-col md:flex-row gap-8 justify-between items-end">
+<div>
+<div class="inline-flex items-center gap-4 px-4 py-1 border border-secondary mb-7">
+     <img alt="North Quad Park" class="w-full h-full object-cover transform group-hover:scale-100 transition-transform duration-8000" src ="download (2).jpg"/>
+
+<span class="font-label-caps text-xs text-secondary tracking-widest uppercase">Laundry Services</span>
+</div>
+<h2 class="font-headline-lg-mobile md:font-headline-lg uppercase text-white leading-none mb-4">The Fresh<br/><span class="text-secondary">Fold</span></h2>
+<p class="font-body-md text-on-surface-variant text-xl max-w-xl">Track your socks in real-time. Because 'Laundry Day' shouldn't feel like a high-stakes heist.</p>
+</div>
+<button class="font-label-caps text-label-caps bg-secondary text-surface-dim px-8 py-4 hover:bg-secondary-fixed transition-colors uppercase tracking-widest flex items-center gap-2 shrink-0">
+            Book a Slot <span class="material-symbols-outlined">local_laundry_service</span>
+</button>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8 reveal-blade visible" style="transition-delay: 0.2s;">
+<!-- Live Status Dashboard -->
+<div class="lg:col-span-2 glass-card p-8 rounded-2xl border border-secondary/20">
+<h3 class="font-label-caps text-sm text-white uppercase mb-8 tracking-widest flex justify-between items-center">
+                Live Status
+                <span class="flex items-center gap-2 text-success-mint"><span class="w-2 h-2 rounded-full bg-success-mint animate-pulse"></span> Active Now</span>
+</h3>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<div class="bg-surface-container-high p-4 rounded-xl border border-success-mint/30 flex flex-col items-center justify-center text-center">
+<span class="material-symbols-outlined text-3xl text-success-mint mb-2">check_circle</span>
+<div class="font-display-xl text-3xl text-white">08</div>
+<div class="font-label-caps text-xs text-on-surface-variant">Washers Free</div>
+</div>
+<div class="bg-surface-container-high p-4 rounded-xl border border-error/30 flex flex-col items-center justify-center text-center opacity-60">
+<span class="material-symbols-outlined text-3xl text-error mb-2">hourglass_empty</span>
+<div class="font-display-xl text-3xl text-white">00</div>
+<div class="font-label-caps text-xs text-on-surface-variant">Dryers Free</div>
+</div>
+<div class="bg-surface-container-high p-4 rounded-xl border border-success-mint/30 flex flex-col items-center justify-center text-center">
+<span class="material-symbols-outlined text-3xl text-success-mint mb-2">check_circle</span>
+<div class="font-display-xl text-3xl text-white">12</div>
+<div class="font-label-caps text-xs text-on-surface-variant">Irons Free</div>
+</div>
+<div class="bg-surface-container-high p-4 rounded-xl border border-outline-variant/30 flex flex-col items-center justify-center text-center">
+<span class="material-symbols-outlined text-3xl text-on-surface-variant mb-2">notifications_active</span>
+<div class="font-display-xl text-3xl text-white">05</div>
+<div class="font-label-caps text-xs text-on-surface-variant">In Queue</div>
+</div>
+</div>
+</div>
+<!-- Pricing -->
+<div class="glass-card p-8 rounded-2xl border border-outline-variant/30 flex flex-col justify-center">
+<h3 class="font-label-caps text-sm text-white uppercase mb-8 tracking-widest">Pricing</h3>
+<div class="space-y-4">
+<div class="flex justify-between items-center pb-4 border-b border-white/10">
+<span class="font-body-md text-on-surface-variant">Standard Wash</span>
+<span class="font-display-xl text-2xl text-white">₹40</span>
+</div>
+<div class="flex justify-between items-center pb-4 border-b border-white/10">
+<span class="font-body-md text-on-surface-variant">Heavy Dry</span>
+<span class="font-display-xl text-2xl text-white">₹30</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="font-body-md text-on-surface-variant">Premium Iron</span>
+<span class="font-display-xl text-2xl text-white">₹15</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Added Stationery Section -->
+<section class="py-24 px-[5vw] bg-surface-container-lowest relative border-t border-outline-variant/30 overflow-hidden fade-out-scroll">
+<div class="max-w-7xl mx-auto relative z-10">
+<div class="mb-16 reveal-blade visible text-center max-w-3xl mx-auto">
+<div class="inline-flex items-center gap-3 px-4 py-1 border border-tertiary mb-6">
+<span class="font-label-caps text-xs text-tertiary tracking-widest uppercase">Quick Supplies</span>
+</div>
+<h2 class="font-headline-lg-mobile md:font-headline-lg uppercase text-white leading-none mb-4">The Supply<br/><span class="text-tertiary">Vault</span></h2>
+<p class="font-body-md text-on-surface-variant text-xl">For when you realize it's 2 AM and your last pen has finally given up on you.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8 reveal-blade visible" style="transition-delay: 0.2s;">
+<!-- Category 1 -->
+<div class="group border border-outline-variant/30 hover:border-tertiary/50 bg-surface-container-high transition-colors p-8 rounded-2xl flex flex-col items-center text-center">
+<div class="w-20 h-20 rounded-full bg-surface-dim flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-4xl text-on-surface-variant group-hover:text-tertiary">edit</span>
+</div>
+<h3 class="font-display-xl text-3xl text-white uppercase mb-2">Basics</h3>
+
+<p class="font-body-md text-sm text-on-surface-variant mb-8 flex-1">Pens, notebooks, highlighters, and sticky notes for your study sessions.</p>
+<button class="w-full font-label-caps text-xs text-white border border-outline-variant py-3 hover:bg-tertiary hover:border-tertiary hover:text-black transition-all uppercase tracking-widest">
+                Check Availability
+            </button>
+</div>
+<!-- Category 2 -->
+<div class="group border border-outline-variant/30 hover:border-tertiary/50 bg-surface-container-high transition-colors p-8 rounded-2xl flex flex-col items-center text-center">
+<div class="w-20 h-20 rounded-full bg-surface-dim flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-4xl text-on-surface-variant group-hover:text-tertiary">cable</span>
+</div>
+<h3 class="font-display-xl text-3xl text-white uppercase mb-2">Tech</h3>
+<p class="font-body-md text-sm text-on-surface-variant mb-8 flex-1">Charging cables, adapters, flash drives, and ergonomic mice.</p>
+<button class="w-full font-label-caps text-xs text-white border border-outline-variant py-3 hover:bg-tertiary hover:border-tertiary hover:text-black transition-all uppercase tracking-widest">
+                Check Availability
+            </button>
+</div>
+<!-- Category 3 -->
+<div class="group border border-outline-variant/30 hover:border-tertiary/50 bg-surface-container-high transition-colors p-8 rounded-2xl flex flex-col items-center text-center">
+<div class="w-20 h-20 rounded-full bg-surface-dim flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-4xl text-on-surface-variant group-hover:text-tertiary">palette</span>
+</div>
+<h3 class="font-display-xl text-3xl text-white uppercase mb-2">Art</h3>
+<p class="font-body-md text-sm text-on-surface-variant mb-8 flex-1">Brushes, sketchpads, acrylics, and drafting tools for creative minds.</p>
+<button class="w-full font-label-caps text-xs text-white border border-outline-variant py-3 hover:bg-tertiary hover:border-tertiary hover:text-black transition-all uppercase tracking-widest">
+                Check Availability
+            </button>
+</div>
+</div>
+</div>
+</section>
+<!-- Added Athletics & Performance Section -->
+<section class="py-24 px-[5vw] bg-black relative border-t border-outline-variant/30 overflow-hidden fade-out-scroll">
+<div class="absolute inset-0 bg-gradient-to-t from-deep-ocean/20 to-transparent pointer-events-none"></div>
+<div class="max-w-7xl mx-auto relative z-10">
+<div class="mb-16 reveal-blade visible">
+<div class="inline-flex items-center gap-3 px-4 py-1 border border-electric-indigo mb-6">
+<span class="font-label-caps text-xs text-electric-indigo tracking-widest uppercase">Athletics &amp; Performance</span>
+</div>
+<h2 class="font-headline-lg-mobile md:font-headline-lg uppercase text-white leading-none mb-4 tracking-wider">THE <span class="text-electric-indigo">ARENA</span></h2>
+<p class="font-body-md text-on-surface-variant text-xl max-w-2xl uppercase tracking-widest text-sm opacity-80">Where champions are born (and knees are scraped).</p>
+</div>
+<!-- Sports Knowledge Cards Horizontal Scroll -->
+<div class="horizontal-scroll-container mb-20 reveal-blade visible">
+<!-- Cricket -->
+<div class="scroll-card glass-card rounded-2xl overflow-hidden group border border-outline-variant/30 hover:border-electric-indigo/50 transition-all flex flex-col">
+<div class="h-48 relative overflow-hidden bg-surface-container-high">
+<img alt="Cricket pitch under lights" class="w-full h-full object-cover filter grayscale group-hover:grayscale-0 transition-all duration-700 transform group-hover:scale-100" src="20260221_120645 (2).jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+<h3 class="absolute bottom-4 left-4 font-display-xl text-3xl text-white uppercase m-0">CRICKET</h3>
+</div>
+<div class="p-6 flex-1 flex flex-col bg-surface-container-lowest">
+<p class="font-body-md text-on-surface-variant italic mb-4">Because 8 hours in the sun is a personality trait.</p>
+<div class="mt-auto">
+<span class="font-label-caps text-xs text-electric-indigo border border-electric-indigo/30 px-2 py-1 rounded">Main Ground • 5 PM</span>
+</div>
+</div>
+</div>
+<!-- Football -->
+<div class="scroll-card glass-card rounded-2xl overflow-hidden group border border-outline-variant/30 hover:border-tertiary/50 transition-all flex flex-col">
+<div class="h-48 relative overflow-hidden bg-surface-container-high">
+<img alt="Cricket pitch under lights" class="w-full h-full object-cover filter grayscale group-hover:grayscale-0 transition-all duration-700 transform group-hover:scale-100" src="Picsart_26-02-12_13-29-15-170.jpg"/>
+<div class="absolute inset-0 flex items-center justify-center opacity-30 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-7xl text-tertiary">sports_soccer</span>
+</div>
+<div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent z-10"></div>
+<h3 class="absolute bottom-4 left-4 font-display-xl text-3xl text-white uppercase m-0 z-20">FOOTBALL</h3>
+</div>
+<div class="p-6 flex-1 flex flex-col bg-surface-container-lowest">
+<p class="font-body-md text-on-surface-variant italic mb-4">Mud, sweat, and arguing over offside rules in the dark.</p>
+<div class="mt-auto">
+<span class="font-label-caps text-xs text-tertiary border border-tertiary/30 px-2 py-1 rounded">Turf 1 • Lights On</span>
+</div>
+</div>
+</div>
+<!-- Basketball -->
+<div class="scroll-card glass-card rounded-2xl overflow-hidden group border border-outline-variant/30 hover:border-primary/50 transition-all flex flex-col">
+<div class="h-48 relative overflow-hidden bg-surface-container-high">
+    <img alt="Basketball court at sunset" class="w-full h-full object-cover filter grayscale group-hover:grayscale-0 transition-all duration-700 transform group-hover:scale-100" src="20250919_162128.jpg"/>
+<div class="absolute inset-0 flex items-center justify-center opacity-30 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-7xl text-primary">sports_basketball</span>
+</div>
+<div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent z-10"></div>
+<h3 class="absolute bottom-4 left-4 font-display-xl text-3xl text-white uppercase m-0 z-20">BASKETBALL</h3>
+</div>
+<div class="p-6 flex-1 flex flex-col bg-surface-container-lowest">
+<p class="font-body-md text-on-surface-variant italic mb-4">Ankle breakers and missing open layups since freshman year.</p>
+<div class="mt-auto">
+<span class="font-label-caps text-xs text-primary border border-primary/30 px-2 py-1 rounded">Indoor Courts • 8 PM</span>
+</div>
+</div>
+</div>
+<!-- Badminton -->
+<div class="scroll-card glass-card rounded-2xl overflow-hidden group border border-outline-variant/30 hover:border-secondary/50 transition-all flex flex-col">
+<div class="h-48 relative overflow-hidden bg-surface-container-high">
+    <img alt="Badminton court at sunset" class="w-full h-full object-cover filter grayscale group-hover:grayscale-0 transition-all duration-700 transform group-hover:scale-100" src="images.jpg"/>
+<div class="absolute inset-0 flex items-center justify-center opacity-30 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-7xl text-secondary">sports_tennis</span>
+</div>
+<div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent z-10"></div>
+<h3 class="absolute bottom-4 left-4 font-display-xl text-3xl text-white uppercase m-0 z-20">BADMINTON</h3>
+</div>
+<div class="p-6 flex-1 flex flex-col bg-surface-container-lowest">
+<p class="font-body-md text-on-surface-variant italic mb-4">The only sport where hitting a bird is encouraged.</p>
+<div class="mt-auto">
+<span class="font-label-caps text-xs text-secondary border border-secondary/30 px-2 py-1 rounded">Court 4 • Booked</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Gym & Fitness Hub -->
+<div class="glass-card p-8 rounded-3xl border border-outline-variant/50 reveal-blade visible relative overflow-hidden">
+<div class="absolute right-0 top-0 w-64 h-64 bg-electric-indigo/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3"></div>
+<div class="flex flex-col lg:flex-row gap-12 items-center relative z-10">
+<div class="flex-1">
+<h3 class="font-display-xl text-5xl text-white uppercase mb-4 tracking-tighter">IRON ASYLUM</h3>
+<p class="font-body-md text-on-surface-variant mb-8 text-lg">For when you want to lift heavy things to forget your GPA.</p>
+<div class="bg-surface-container-high border border-outline-variant/30 rounded-xl p-6">
+<div class="flex justify-between items-end mb-4">
+<div>
+<div class="font-label-caps text-xs text-electric-indigo tracking-widest uppercase mb-1">Active Capacity</div>
+<div class="font-display-xl text-4xl text-white leading-none">75% <span class="text-xl text-on-surface-variant">FULL</span></div>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-error animate-pulse"></span>
+<span class="font-label-caps text-xs text-error uppercase tracking-widest">Peak Hour Chaos</span>
+</div>
+</div>
+<!-- Progress Bar -->
+<div class="w-full h-2 bg-surface-container-lowest rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-success-mint via-electric-indigo to-error w-[75%] rounded-full relative">
+<div class="absolute inset-0 bg-white/20 animate-pulse"></div>
+</div>
+</div>
+<div class="flex justify-between mt-2 font-label-caps text-[10px] text-on-surface-variant opacity-70">
+<span>Empty</span>
+<span>Packed</span>
+</div>
+</div>
+</div>
+<div class="flex-1 w-full grid grid-cols-2 gap-4">
+<div class="bg-black/50 border border-outline-variant/30 rounded-xl p-6 flex flex-col items-center justify-center text-center hover:border-electric-indigo/50 transition-colors">
+<span class="material-symbols-outlined text-4xl text-electric-indigo mb-3">fitness_center</span>
+<span class="font-label-caps text-sm text-white uppercase tracking-widest">Free Weights</span>
+<span class="text-xs text-success-mint mt-1">Available</span>
+</div>
+<div class="bg-black/50 border border-outline-variant/30 rounded-xl p-6 flex flex-col items-center justify-center text-center hover:border-electric-indigo/50 transition-colors">
+<span class="material-symbols-outlined text-4xl text-electric-indigo mb-3">directions_run</span>
+<span class="font-label-caps text-sm text-white uppercase tracking-widest">Cardio Zone</span>
+<span class="text-xs text-error mt-1">Full</span>
+</div>
+<div class="col-span-2">
+<button class="w-full font-label-caps text-label-caps bg-electric-indigo text-white px-8 py-4 hover:bg-white hover:text-black transition-all uppercase tracking-widest flex justify-center items-center gap-3">
+                    Reserve Squat Rack <span class="material-symbols-outlined">timer</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<footer class="w-full py-20 px-[5vw] border-t border-outline-variant/30 bg-surface-dim z-20 relative">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter max-w-7xl mx-auto">
+<div class="flex flex-col gap-6">
+<div class="font-display-xl text-2xl text-on-surface uppercase">Roomie</div>
+<p class="font-body-md text-body-md text-secondary">© 2024 Roomie. Designed for digital fluidly and social prestige.</p>
+</div>
+<div class="flex flex-col md:items-end justify-between">
+<div class="flex flex-col gap-4 font-body-md text-body-md">
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-300 opacity-80 hover:opacity-100" href="#">Privacy Policy</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-300 opacity-80 hover:opacity-100" href="#">Terms of Service</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-300 opacity-80 hover:opacity-100" href="#">Campus safety</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-300 opacity-80 hover:opacity-100" href="#">Contact Support</a>
+</div>
+</div>
+</div>
+</footer>
+<script>
+        // Intersection Observer for scroll reveal animations
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal-blade').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Simple active class toggler for blade cards to mimic selection
+        const cards = document.querySelectorAll('.blade-card');
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                cards.forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+            });
+        });
+
+        // Fade-out scroll effect for sections
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('.fade-out-scroll');
+            const scrollY = window.scrollY;
+            const windowHeight = window.innerHeight;
+
+            sections.forEach(section => {
+                const rect = section.getBoundingClientRect();
+                const sectionTop = rect.top;
+                
+                // If section is scrolling out of view (going up)
+                if (sectionTop < -100) {
+                    section.classList.add('scrolled-past');
+                } else {
+                    section.classList.remove('scrolled-past');
+                }
+            });
+        });
+    </script>
+</body></html>
